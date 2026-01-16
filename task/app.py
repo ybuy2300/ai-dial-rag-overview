@@ -4,9 +4,9 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.vectorstores import FAISS
 from langchain_core.messages import SystemMessage, HumanMessage
 from langchain_core.vectorstores import VectorStore
-from langchain_openai import AzureOpenAIEmbeddings, AzureChatOpenAI
+from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from pydantic import SecretStr
-from task._constants import DIAL_URL, API_KEY
+from task._constants import API_KEY
 from pathlib import Path
 
 
@@ -33,7 +33,7 @@ USER_PROMPT = """##RAG CONTEXT:
 
 class MicrowaveRAG:
 
-    def __init__(self, embeddings: AzureOpenAIEmbeddings, llm_client: AzureChatOpenAI):
+    def __init__(self, embeddings: OpenAIEmbeddings, llm_client: ChatOpenAI):
         self.llm_client = llm_client
         self.embeddings = embeddings
         self.vectorstore = self._setup_vectorstore()
@@ -140,17 +140,23 @@ def main(rag: MicrowaveRAG):
 
 main(
     MicrowaveRAG(
-        embeddings=AzureOpenAIEmbeddings(
-            deployment='text-embedding-3-small-1',
-            azure_endpoint=DIAL_URL,
-            api_key=SecretStr(API_KEY)
+        embeddings=OpenAIEmbeddings(
+            model='text-embedding-3-small',
+            openai_api_key=SecretStr(API_KEY)
         ),
-        llm_client=AzureChatOpenAI(
+        llm_client=ChatOpenAI(
             temperature=0.0,
-            azure_deployment='gpt-4o',
-            azure_endpoint=DIAL_URL,
-            api_key=SecretStr(API_KEY),
-            api_version=""
+            model='gpt-4o',
+            openai_api_key=SecretStr(API_KEY)
         )
     )
 )
+
+# Documentation for OpenAI models:
+# - Embeddings: https://platform.openai.com/docs/models/embeddings
+# - Chat: https://platform.openai.com/docs/models/chat-models
+#
+# LangChain OpenAI integration docs:
+# - ChatOpenAI: https://reference.langchain.com/python/integrations/langchain_openai/ChatOpenAI/
+# - OpenAIEmbeddings: https://reference.langchain.com/python/integrations/langchain_openai/OpenAIEmbeddings/#openaiembeddings
+
